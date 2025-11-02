@@ -1,0 +1,17 @@
+Constructior: 
+    - auto exicute what's inside is when class instance is created. 
+    - used to initialize properties or set up dependencies
+
+Repositories: 
+    - only contains db quaries.
+
+services: 
+    - handle the business logic and handles route functions 
+    - use repositories to perform operations.
+
+contorller: 
+    - Handle incoming requests and responses 
+    - Extract data from the request (req), call the service, and send the response back.
+
+this: 
+    - refers to currant class instnace.
