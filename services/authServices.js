@@ -1,12 +1,50 @@
 import { AdminRepository } from "../repositories/adminRepository.js";
-import { tokenUtils } from "./../utils/tokenUtils.js";
+import { UserRepository } from "../repositories/userRepository.js";
+import { StaffRepository } from "../repositories/staffRepository.js";
+import tokenUtils from "./../utils/tokenUtils.js";
 
 export class AuthService {
 
     constructor() {
         this.adminRepository = new AdminRepository();
+        this.userRepository = new UserRepository();
+        this.staffRepository = new StaffRepository();
     }
 
+    // --- Staff Login ---
+    loginStaff = async (loginFormData) => {
+        console.log("loginFormData: ", loginFormData);
+        const { email, password } = loginFormData;
+
+        const existingStaff = await this.staffRepository.findStaffByEmail(email);
+
+        if (!existingStaff) {
+            throw new Error("Invalid email or password!");
+        }
+
+        const isPasswordValid = await existingStaff.comparePassword(
+            password
+        );
+
+        if (!isPasswordValid) {
+            throw new Error("Invalid email or password!");
+        }
+
+        console.log("existingUser", existingStaff);
+
+        // --- Access and Refesh Token for Staff ---
+        const { password: _password, __v: _v, ...staffData } = existingStaff.toObject();
+        const staffAccessToken = tokenUtils.generateAccessToken({
+            _id: staffData._id,
+        });
+        const staffRefreshToken = tokenUtils.generateRefreshToken({
+            _id: staffData._id,
+        })
+
+        return { staffData, staffAccessToken, staffRefreshToken };
+    }
+
+    // --- Admin login ---
     loginAdmin = async (loginFormData) => {
         // console.log("loginFormData: ", loginFormData);
 
@@ -36,37 +74,25 @@ export class AuthService {
             _id: adminData._id,
         })
 
-        await this.adminRepository.saveAdminRefreshToken(
-            adminData._id,
-            refreshToken,
-        )
-
         return { adminData, accessToken, refreshToken };
     }
 
-    validateRefreshToken = async (adminId, incomingRefreshToken) => {
-        const storedToken = await this.adminRepository.getAdminRefreshToken(adminId);
-
-        if (!storedToken || storedToken.refreshToken !== incomingRefreshToken) {
-            throw new Error("Invalid refresh token!");
+    validateRefreshToken = async (incomingRefreshToken) => {
+        if (!incomingRefreshToken) {
+            throw new Error("Refresh token is requried!")
         }
 
-        const isRefreshTokenValid = tokenUtils.verifyRefreshToken(incomingRefreshToken);
-
-        if (!isRefreshTokenValid) {
-            throw new Error("Invalid refresh token or expired!");
-        }
-
-        return isRefreshTokenValid;
+        return tokenUtils.verifyRefreshToken(incomingRefreshToken);
     }
 
-    logoutAdmin = async (adminId) => {
-        const existingAdmin = await this.adminRepository.findAdminById(adminId);
-
-        if (!existingAdmin) {
-            throw new Error("Admin not found with given id!");
+    // --- Validating access token ---
+    validateAccessToken = (incomingAccessToken) => {
+        if (!incomingAccessToken) {
+            throw new Error("Access token is required!")
         }
 
-        await this.adminRepository.saveAdminRefreshToken(adminId, null);
+        return tokenUtils.verifyAccessToken(incomingAccessToken);
+
     }
 }
+

@@ -7,7 +7,7 @@
     "type": "module",
     "main": "app.js",
     "scripts": {
-        "dev": "nodemon --legacy-watch app.js",
+        "dev": "nodemon app.js",
         "start": "node app.js"
     },
     "dependencies": {

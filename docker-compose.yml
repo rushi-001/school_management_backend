@@ -10,7 +10,10 @@ services:
             - ./config/.env
         depends_on:
             - redis
-        command: npm run dev
+        # Will run the local code instead of the code in the image
+        volumes:
+            - .:/usr/src/app # Mount current directory to /usr/src/app in the container
+            - /usr/src/app/node_modules # Prevent overwriting node_modules in the container use the one in the container
 
     redis:
         image: redis:7-alpine

@@ -11,18 +11,6 @@ export class AdminRepository {
         return Admin.findById(adminId);
     }
 
-    saveAdminRefreshToken = (adminId, refreshToken) => {
-        return Admin.findByIdAndUpdate(
-            adminId,
-            {
-                refreshToken,
-            },
-            {
-                new: true,
-            }
-        );
-    };
-
     getAdminRefreshToken = (adminId) => {
         return Admin.findById(adminId).select("refreshToken");
     }

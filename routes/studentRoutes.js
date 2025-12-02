@@ -3,8 +3,8 @@ import { StudentController } from "../controller/studentController.js";
 
 export class studentRoutes {
     constructor() {
-        this.studentController = new StudentController();
         this.router = express.Router();
+        this.studentController = new StudentController();
         this.initializeRoutes();
     }
 

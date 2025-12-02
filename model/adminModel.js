@@ -18,14 +18,11 @@ const adminSchema = new mongoose.Schema({
         trim: true,
         minlength: 6
     },
-    refreshToken: {
-        type: String,
-    }
 })
 
 adminSchema.pre("save", async function (next) {
     if (!this.isModified("password")) return next();
-    this.password = await bcrypt.hash(this.password, 10);
+    this.password = await bcrypt.hash(this.password, process.env.BCRYPT_SALT_ROUNDS);
 });
 
 adminSchema.methods.comparePassword = async function (loginFormPassword) {

@@ -1,4 +1,4 @@
-export class apiResponse {
+export default class apiResponse {
 
     static successResponse = (res, statusCode, data, message) => {
         res.status(statusCode).json({
